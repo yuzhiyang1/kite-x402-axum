@@ -1,0 +1,42 @@
+name: Reproduce query metadata logging on unchanged implementation
+on:
+  push:
+    branches: [codex/reproduce-query-logs-20261204]
+permissions:
+  contents: read
+env:
+  CARGO_TERM_COLOR: never
+jobs:
+  before:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Assert business implementation matches the original baseline
+        run: test -z "$(git diff --name-only c415ab488454dfae86ef8845c893f88312d62110 -- kite-x402-axum/src service/src)"
+      - name: Verify five regressions fail on the original behavior
+        shell: bash
+        run: |
+          set +e
+          cargo test -p kite-x402-axum --locked --test proxy_log_privacy -- --nocapture > baseline-library.log 2>&1
+          library_status=$?
+          cargo test -p kite-x402-service --locked --test e2e debug_query_ -- --nocapture > baseline-service.log 2>&1
+          service_status=$?
+          set -e
+          cat baseline-library.log
+          cat baseline-service.log
+          test "$library_status" -ne 0
+          test "$service_status" -ne 0
+          grep -q 'test result: FAILED. 0 passed; 2 failed' baseline-library.log
+          grep -q 'test result: FAILED. 0 passed; 3 failed' baseline-service.log
+          grep -q 'configured URL leaked into Debug output' baseline-library.log
+          grep -q 'request query leaked into paid service logs' baseline-service.log
+          grep -q 'request query leaked into unpaid service logs' baseline-service.log
+          grep -q 'request query leaked into transport-error logs' baseline-service.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: original-query-log-regressions
+          path: baseline-*.log
