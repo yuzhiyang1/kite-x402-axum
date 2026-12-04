@@ -7,11 +7,11 @@
     },
     {
       "path": "kite-x402-axum/tests/wire_log_privacy.rs",
-      "fixedBlob": "c9f258983f60d16f437de431c4233cc18e39d3ed"
+      "fixedBlob": "8fd5956973c5779a8b55e53a3cae02f7d454b460"
     },
     {
       "path": "README.md",
-      "fixedBlob": "2a2a7cf461df77466712cf5ca7d4ca2920cce128"
+      "fixedBlob": "d175b214673d675d6e3ad421da9bc659903d1323"
     }
   ],
   "originalWireBlob": "9c43c514f495cd82852188252d73cfee436ee686"
