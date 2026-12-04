@@ -1,0 +1,15 @@
+{
+  "base": "c415ab488454dfae86ef8845c893f88312d62110",
+  "files": [
+    {
+      "path": "kite-x402-axum/src/webhook.rs",
+      "fixedBlob": "141655125d1010ab79e62c957c9582e3ef9dafdf",
+      "beforeBlob": "bcabe93ba1da8695493129d3de4471601abdf454"
+    },
+    {
+      "path": "service/src/webhooks.rs",
+      "fixedBlob": "4bb14676bed20b747a88fb62f1f308413787f391",
+      "beforeBlob": "c91bd6a72353fd403a87ee22c48ab688ee621c48"
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+name: Exact webhook Debug before-after inputs before source submission
+on:
+  push:
+    branches: [codex/validate-webhook-debug-inputs-20261204]
+permissions:
+  contents: read
+env:
+  CARGO_TERM_COLOR: never
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Assert exact repaired source blobs
+        run: python .ci/webhook-debug-20261204/verify_inputs.py
+      - name: Require repaired library and service regressions to pass
+        shell: bash
+        run: |
+          set -o pipefail
+          cargo test -p kite-x402-axum --lib --locked webhook_debug_ -- --nocapture 2>&1 | tee fixed-library.log
+          grep -q 'test result: ok. 3 passed; 0 failed' fixed-library.log
+          cargo test -p kite-x402-service --bin kite-x402-service --locked webhook_debug_ -- --nocapture 2>&1 | tee fixed-service.log
+          grep -q 'test result: ok. 1 passed; 0 failed' fixed-service.log
+      - name: Restore verified original business implementation with identical tests
+        run: python .ci/webhook-debug-20261204/verify_inputs.py --before
+      - name: Require original privacy failures and existing signing control
+        shell: bash
+        run: |
+          set +e
+          cargo test -p kite-x402-axum --lib --locked webhook_debug_ -- --nocapture > before-library.log 2>&1
+          library_status=$?
+          cargo test -p kite-x402-service --bin kite-x402-service --locked webhook_debug_ -- --nocapture > before-service.log 2>&1
+          service_status=$?
+          set -e
+          cat before-library.log
+          cat before-service.log
+          test "$library_status" = 101
+          test "$service_status" = 101
+          grep -q 'test result: FAILED. 1 passed; 2 failed' before-library.log
+          grep -q 'test result: FAILED. 0 passed; 1 failed' before-service.log
+          grep -q 'configured HMAC key appeared in Debug' before-library.log
+          grep -q 'nested HMAC key appeared in Debug' before-library.log
+          grep -q 'parsed HMAC key appeared in Debug' before-service.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: webhook-debug-before-after-logs
+          path: |
+            fixed-library.log
+            fixed-service.log
+            before-library.log
+            before-service.log
