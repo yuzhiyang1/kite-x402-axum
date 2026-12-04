@@ -1,0 +1,71 @@
+name: Exact facilitator privacy before-after inputs
+on:
+  push:
+    branches: [codex/validate-facilitator-capability-inputs-20261204]
+permissions:
+  contents: read
+env:
+  CARGO_TERM_COLOR: never
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: Assert final exact source and test blobs
+        run: python .ci/facilitator-privacy-20261204/verify_inputs.py
+      - name: Require strict workspace lint
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - name: Require repaired library and real-process privacy regressions
+        shell: bash
+        run: |
+          set -o pipefail
+          cargo test -p kite-x402-axum --locked --test facilitator_log_privacy -- --nocapture 2>&1 | tee fixed-library.log
+          grep -q 'test result: ok. 6 passed; 0 failed' fixed-library.log
+          cargo test -p kite-x402-service --locked --test e2e facilitator_privacy_ -- --nocapture 2>&1 | tee fixed-process.log
+          grep -q 'test result: ok. 3 passed; 0 failed' fixed-process.log
+          cargo test -p kite-x402-axum --locked --test payment_flow -- --nocapture 2>&1 | tee fixed-payment-flow.log
+          grep -q 'test result: ok. 38 passed; 0 failed' fixed-payment-flow.log
+          cargo test -p kite-x402-service --locked --test e2e readyz_checks_ -- --nocapture 2>&1 | tee fixed-readyz.log
+          grep -q 'test result: ok. 2 passed; 0 failed' fixed-readyz.log
+          cargo test -p kite-x402-service --locked --test e2e background_probe_checks_route_specific_networks -- --nocapture 2>&1 | tee fixed-background.log
+          grep -q 'test result: ok. 1 passed; 0 failed' fixed-background.log
+      - name: Restore all three original business files with identical final tests
+        run: python .ci/facilitator-privacy-20261204/verify_inputs.py --before
+      - name: Require original privacy failures and passing protocol control
+        shell: bash
+        run: |
+          set +e
+          cargo test -p kite-x402-axum --locked --test facilitator_log_privacy -- --nocapture > before-library.log 2>&1
+          library_status=$?
+          cargo test -p kite-x402-service --locked --test e2e facilitator_privacy_ -- --nocapture > before-process.log 2>&1
+          process_status=$?
+          set -e
+          cat before-library.log
+          cat before-process.log
+          test "$library_status" = 101
+          test "$process_status" = 101
+          grep -q 'test result: FAILED. 1 passed; 5 failed' before-library.log
+          grep -q 'facilitator value appeared in diagnostics' before-library.log
+          grep -q 'test result: FAILED. 0 passed; 3 failed' before-process.log
+          grep -q 'facilitator body exposed to buyer' before-process.log
+          grep -q 'facilitator body exposed in unconfirmed receipt' before-process.log
+          grep -q 'facilitator URL exposed in error response' before-process.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: facilitator-privacy-before-after-logs
+          path: |
+            fixed-library.log
+            fixed-process.log
+            fixed-payment-flow.log
+            fixed-readyz.log
+            fixed-background.log
+            before-library.log
+            before-process.log
