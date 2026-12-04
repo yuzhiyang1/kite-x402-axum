@@ -1,0 +1,63 @@
+name: Exact ordinary OPTIONS and CORS preflight before-after inputs
+on:
+  push:
+    branches: [codex/validate-cors-preflight-inputs-20261204]
+permissions:
+  contents: read
+env:
+  CARGO_TERM_COLOR: never
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: Assert exact final source and test blobs
+        run: python .ci/cors-preflight-20261204/verify_inputs.py
+      - name: Require repository strict lint without exemptions
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - name: Require four repaired regressions and all existing CORS controls
+        shell: bash
+        run: |
+          set -o pipefail
+          cargo test -p kite-x402-service --bin kite-x402-service --locked cors_nonpreflight_ -- --nocapture 2>&1 | tee fixed-unit.log
+          grep -q 'test result: ok. 2 passed; 0 failed' fixed-unit.log
+          cargo test -p kite-x402-service --test e2e --locked cors_nonpreflight_ -- --nocapture 2>&1 | tee fixed-process.log
+          grep -q 'test result: ok. 2 passed; 0 failed' fixed-process.log
+          cargo test -p kite-x402-service --bin kite-x402-service --locked cors::tests -- --nocapture
+          cargo test -p kite-x402-service --test e2e --locked cors_ -- --nocapture
+      - name: Restore original classification with identical final fixtures
+        run: python .ci/cors-preflight-20261204/verify_inputs.py --before
+      - name: Require original handler, payment and strict-route failures
+        shell: bash
+        run: |
+          set +e
+          cargo test -p kite-x402-service --bin kite-x402-service --locked cors_nonpreflight_ -- --nocapture > before-unit.log 2>&1
+          unit_status=$?
+          cargo test -p kite-x402-service --test e2e --locked cors_nonpreflight_ -- --nocapture > before-process.log 2>&1
+          process_status=$?
+          set -e
+          cat before-unit.log
+          cat before-process.log
+          test "$unit_status" = 101
+          test "$process_status" = 101
+          grep -q 'test result: FAILED. 1 passed; 1 failed' before-unit.log
+          grep -q 'test result: FAILED. 0 passed; 2 failed' before-process.log
+          grep -q 'ordinary OPTIONS was swallowed as preflight' before-unit.log
+          grep -q 'ordinary OPTIONS lost its payment challenge' before-process.log
+          grep -q 'ordinary OPTIONS lost strict-route rejection' before-process.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cors-preflight-before-after-logs
+          path: |
+            fixed-unit.log
+            fixed-process.log
+            before-unit.log
+            before-process.log

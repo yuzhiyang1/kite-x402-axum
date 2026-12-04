@@ -1,0 +1,18 @@
+{
+  "base": "c415ab488454dfae86ef8845c893f88312d62110",
+  "files": [
+    {
+      "path": "service/src/cors.rs",
+      "fixedBlob": "af97996b4733bb36b908ee2268215a99a91c5d1e"
+    },
+    {
+      "path": "service/tests/e2e.rs",
+      "fixedBlob": "1ddf7fc2f6d3e5b7609c4b5b24386d56a82cc357"
+    },
+    {
+      "path": "README.md",
+      "fixedBlob": "085e84fc4f92b015d4f03f40c98ae098c6b8d903"
+    }
+  ],
+  "beforeCorsBlob": "7be0967bcd28d7f7d6b17a4ec89f8b886b662f32"
+}
