@@ -16,6 +16,10 @@ use tracing::instrument::WithSubscriber;
 
 const MARKER: &str = "synthetic-facilitator-private-value";
 
+// 同一测试二进制中，无订阅器调用可能先注册全局callsite兴趣缓存；仅隔离这三项
+// 异步测试的本地facilitator调用，不改变应用并发，也不削弱日志存在性/隐私断言。
+static TRACE_LOCK: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+
 #[derive(Clone, Default)]
 struct LogBuffer(Arc<Mutex<Vec<u8>>>);
 
@@ -75,6 +79,7 @@ fn facilitator_privacy_client_debug_keeps_endpoint_without_url_values() {
 
 #[tokio::test]
 async fn facilitator_privacy_transport_error_keeps_classification_without_url() {
+    let _trace_guard = TRACE_LOCK.lock().await;
     let base = common::dead_url().await;
     let url = format!("{base}/v2?credential={MARKER}");
     let client = FacilitatorClient::new(&url);
@@ -97,6 +102,7 @@ async fn facilitator_privacy_transport_error_keeps_classification_without_url() 
 
 #[tokio::test]
 async fn facilitator_privacy_remote_failures_omit_body_and_decoder_values() {
+    let _trace_guard = TRACE_LOCK.lock().await;
     for (op, status, body) in [
         ("verify", 503, MARKER.to_owned()),
         ("verify", 200, json!({"isValid": MARKER}).to_string()),
@@ -153,8 +159,14 @@ async fn facilitator_privacy_remote_failures_omit_body_and_decoder_values() {
         assert_private(&error.to_string());
         assert_private(&format!("{error:?}"));
         if op != "probe" {
-            assert!(logs.contains("Sending HTTP request to facilitator"));
-            assert!(logs.contains("body_bytes="));
+            assert!(
+                logs.contains("Sending HTTP request to facilitator"),
+                "missing request event for {op}/{status}: {logs}"
+            );
+            assert!(
+                logs.contains("body_bytes="),
+                "missing body metadata for {op}/{status}: {logs}"
+            );
             if status == 200 {
                 assert!(logs.contains("category=Data"));
                 assert!(logs.contains("line=") && logs.contains("column="));
@@ -165,6 +177,7 @@ async fn facilitator_privacy_remote_failures_omit_body_and_decoder_values() {
 
 #[tokio::test]
 async fn facilitator_privacy_control_preserves_retries_raw_fields_and_success() {
+    let _trace_guard = TRACE_LOCK.lock().await;
     let mocks = Mocks::start().await;
     let client = FacilitatorClient::new(&mocks.facilitator_url).with_retry_config(
         RetryConfig::new(2, Duration::from_millis(1), Duration::from_millis(2)),

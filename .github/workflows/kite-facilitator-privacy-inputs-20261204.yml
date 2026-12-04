@@ -22,6 +22,8 @@ jobs:
         run: python .ci/facilitator-privacy-20261204/verify_inputs.py
       - name: Require strict workspace lint
         run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - name: Diagnose original parallel capture and require isolated repeated controls
+        run: python .ci/facilitator-privacy-20261204/diagnose_capture.py
       - name: Require repaired library and real-process privacy regressions
         shell: bash
         run: |
@@ -60,3 +62,6 @@ jobs:
             fixed-process.log
             before-library.log
             before-process.log
+            diagnosis-original.log
+            diagnosis-isolated.log
+            diagnosis-summary.json
