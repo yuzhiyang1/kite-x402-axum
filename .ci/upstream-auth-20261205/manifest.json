@@ -1,0 +1,18 @@
+{
+  "base": "c7d8af5443984a0eb10e225122e97bfd853acfff",
+  "files": [
+    {
+      "path": "README.md",
+      "fixedBlob": "6572b3d6c40aa7dc6f2ba857d6d561b772c4bb45"
+    },
+    {
+      "path": "service/src/main.rs",
+      "fixedBlob": "5f5382fa0387c4f264bfaaa512d692d0ab4ef83c"
+    },
+    {
+      "path": "service/tests/e2e.rs",
+      "fixedBlob": "d2fd562acb7dba8dfdf08cf8a39e0c2d2da2a18a"
+    }
+  ],
+  "originalMainBlob": "37d4e7f71ff82b8429ac77a76f2ae495864f8943"
+}
