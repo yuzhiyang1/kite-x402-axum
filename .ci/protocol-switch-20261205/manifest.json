@@ -1,0 +1,22 @@
+{
+  "base": "c7d8af5443984a0eb10e225122e97bfd853acfff",
+  "files": [
+    {
+      "path": "README.md",
+      "fixedBlob": "c70ca9ad206675a8eddd84d066d54f0940cce8fd"
+    },
+    {
+      "path": "kite-x402-axum/src/proxy.rs",
+      "fixedBlob": "21e4c345c40711b30ac2999517755362374f271b"
+    },
+    {
+      "path": "kite-x402-axum/tests/proxy_forwarding.rs",
+      "fixedBlob": "b299ca614cb83579e0509260e75e274cdb69f4b9"
+    },
+    {
+      "path": "service/tests/e2e.rs",
+      "fixedBlob": "f80dc91b8af8e76b7ab3ca47afb5df1d4238085f"
+    }
+  ],
+  "originalProxyBlob": "d286195dffcc530d661d1afad2649262cae32c4d"
+}

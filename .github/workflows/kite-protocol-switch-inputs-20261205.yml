@@ -1,0 +1,42 @@
+name: Actual upstream protocol switch input regressions
+on:
+  push:
+    branches: [codex/validate-protocol-switch-inputs-20261205]
+permissions:
+  contents: read
+env:
+  CARGO_TERM_COLOR: never
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: Strict workspace lint
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - name: Fixed actual proxy and real-process protocol regressions
+        run: python .ci/protocol-switch-20261205/run_regressions.py fixed
+      - name: Existing finite response controls
+        run: |
+          cargo test -p kite-x402-service --locked --test e2e a_paid_conditional_request_can_return_not_modified -- --nocapture
+          cargo test -p kite-x402-service --locked --test e2e flat_pricing_settles_once_after_a_followed_same_origin_redirect -- --nocapture
+      - name: Original actual settlement and unsupported proxy failures
+        run: python .ci/protocol-switch-20261205/run_regressions.py original
+      - name: Restore exact fixed input and final fixtures
+        if: always()
+        run: python .ci/protocol-switch-20261205/run_regressions.py restore
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: upstream-protocol-switch-input-regressions
+          path: |
+            fixed-sdk.log
+            fixed-process.log
+            original-sdk.log
+            original-process.log
