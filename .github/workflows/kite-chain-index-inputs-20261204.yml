@@ -1,0 +1,50 @@
+name: Exact Rust receipt index before-after inputs
+on:
+  push:
+    branches: [codex/validate-chain-index-inputs-20261204]
+permissions:
+  contents: read
+env:
+  CARGO_TERM_COLOR: never
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+      - run: python .ci/chain-index-20261204/verify_inputs.py
+      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - name: Fixed six regressions and existing real-RPC membership controls
+        run: |
+          set -o pipefail
+          cargo test -p kite-x402-service --locked --bin kite-x402-service reconciliation_log_index_ -- --nocapture 2>&1 | tee fixed.log
+          cargo test -p kite-x402-service --locked --bin kite-x402-service chain_reconciliation::tests -- --nocapture 2>&1 | tee existing.log
+      - run: python .ci/chain-index-20261204/verify_inputs.py --before
+      - name: Original implementation must fail four index checks and retain two controls
+        shell: bash
+        run: |
+          set +e
+          cargo test -p kite-x402-service --locked --bin kite-x402-service reconciliation_log_index_ -- --nocapture >before.log 2>&1
+          status=$?
+          set -e
+          cat before.log
+          test "$status" = 101
+          grep -q 'test result: FAILED. 2 passed; 4 failed' before.log
+          grep -q 'contradictory transfer log index confirmed' before.log
+          grep -q 'malformed receipt log index confirmed' before.log
+          grep -q 'HTTP RPC scan confirmed contradictory log indices' before.log
+          grep -q 'overflowing adjacent log index confirmed' before.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: chain-index-before-after
+          path: |
+            fixed.log
+            existing.log
+            before.log
