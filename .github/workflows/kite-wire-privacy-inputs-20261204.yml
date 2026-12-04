@@ -1,0 +1,46 @@
+name: Exact payment decoder privacy before-after inputs
+on:
+  push:
+    branches: [codex/validate-wire-privacy-inputs-20261204]
+permissions:
+  contents: read
+env:
+  CARGO_TERM_COLOR: never
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Assert exact repaired source and test blobs
+        run: python .ci/wire-privacy-20261204/verify_inputs.py
+      - name: Require four repaired decoder log regressions
+        shell: bash
+        run: |
+          set -o pipefail
+          cargo test -p kite-x402-axum --locked --test wire_log_privacy -- --nocapture 2>&1 | tee fixed.log
+          grep -q 'test result: ok. 4 passed; 0 failed' fixed.log
+      - name: Restore original decoder with identical final tests
+        run: python .ci/wire-privacy-20261204/verify_inputs.py --before
+      - name: Require three original privacy failures and one decoder control
+        shell: bash
+        run: |
+          set +e
+          cargo test -p kite-x402-axum --locked --test wire_log_privacy -- --nocapture > before.log 2>&1
+          result=$?
+          set -e
+          cat before.log
+          test "$result" = 101
+          grep -q 'test result: FAILED. 1 passed; 3 failed' before.log
+          grep -q 'decoded payment marker appeared in diagnostic log' before.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: wire-privacy-before-after-logs
+          path: |
+            fixed.log
+            before.log

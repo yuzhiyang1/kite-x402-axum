@@ -1,0 +1,18 @@
+{
+  "base": "c415ab488454dfae86ef8845c893f88312d62110",
+  "files": [
+    {
+      "path": "kite-x402-axum/src/wire.rs",
+      "fixedBlob": "31da269ff49c82abfa998cf804ca98be98bfdd4c"
+    },
+    {
+      "path": "kite-x402-axum/tests/wire_log_privacy.rs",
+      "fixedBlob": "c9f258983f60d16f437de431c4233cc18e39d3ed"
+    },
+    {
+      "path": "README.md",
+      "fixedBlob": "2a2a7cf461df77466712cf5ca7d4ca2920cce128"
+    }
+  ],
+  "originalWireBlob": "9c43c514f495cd82852188252d73cfee436ee686"
+}
