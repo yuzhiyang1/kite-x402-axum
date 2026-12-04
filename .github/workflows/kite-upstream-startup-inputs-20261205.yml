@@ -1,0 +1,53 @@
+name: Upstream startup URL privacy before-after inputs
+on:
+  push:
+    branches: [codex/validate-upstream-startup-inputs-20261205]
+permissions:
+  contents: read
+env:
+  CARGO_TERM_COLOR: never
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: Assert exact source and final process fixtures
+        run: python .ci/upstream-startup-20261205/verify_inputs.py
+      - name: Strict workspace lint
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - name: Require fixed startup privacy and authenticated forwarding controls
+        shell: bash
+        run: |
+          set -o pipefail
+          cargo test -p kite-x402-service --locked --test e2e upstream_startup_privacy_ -- --nocapture 2>&1 | tee fixed-process.log
+          grep -q 'test result: ok. 4 passed; 0 failed' fixed-process.log
+          cargo test -p kite-x402-service --locked --test e2e upstream_credential_ -- --nocapture 2>&1 | tee existing-process.log
+          grep -q 'test result: ok. 2 passed; 0 failed' existing-process.log
+      - name: Restore actual original main with identical final e2e tests
+        run: python .ci/upstream-startup-20261205/verify_inputs.py --before
+      - name: Require three original startup privacy failures and one passing forwarding control
+        shell: bash
+        run: |
+          set +e
+          cargo test -p kite-x402-service --locked --test e2e upstream_startup_privacy_ -- --nocapture > before-process.log 2>&1
+          status=$?
+          set -e
+          cat before-process.log
+          test "$status" = 101
+          grep -q 'test result: FAILED. 1 passed; 3 failed' before-process.log
+          grep -q 'configured upstream secret appeared in startup logs' before-process.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: upstream-startup-configuration-before-after
+          path: |
+            fixed-process.log
+            existing-process.log
+            before-process.log
