@@ -1,0 +1,34 @@
+{
+  "base": "33304e96ca095a74ebe53c5ebce4c9196ac294f8",
+  "files": [
+    {
+      "path": "README.md",
+      "fixedBlob": "ea27acd309cab271d4fc2f27e335d7cff43042fc"
+    },
+    {
+      "path": "kite-x402-axum/src/facilitator.rs",
+      "fixedBlob": "381afd1fdef584382764c4fb8cb4f0eb5b29ee56"
+    },
+    {
+      "path": "kite-x402-axum/src/middleware.rs",
+      "fixedBlob": "22b690755ceb4d353442813cab732629335328ef"
+    },
+    {
+      "path": "service/src/main.rs",
+      "fixedBlob": "37d4e7f71ff82b8429ac77a76f2ae495864f8943"
+    },
+    {
+      "path": "service/tests/e2e.rs",
+      "fixedBlob": "7dff704e52fe07b7f75963a37f1bad30c572be55"
+    },
+    {
+      "path": "kite-x402-axum/tests/facilitator_log_privacy.rs",
+      "fixedBlob": "507f65a4c1913a0f6c0cd64484853a2214b9f928"
+    }
+  ],
+  "originalBlobs": {
+    "kite-x402-axum/src/facilitator.rs": "f4eba093e66e89cb53c9a97fc4880695c304e8d9",
+    "kite-x402-axum/src/middleware.rs": "0dfceec0f5c0a0784df58b8d3f14846e1b6759c4",
+    "service/src/main.rs": "e8ee247871563911e41450ef92f4b284d1eb19c4"
+  }
+}
