@@ -1,0 +1,25 @@
+name: Verify exact expired-cache module before source submission
+on:
+  push:
+    branches: [codex/validate-verification-cache-module-20261204]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Assert exact source blob and compile the real standard-library module
+        run: |
+          test "$(git hash-object kite-x402-axum/src/cache_store.rs)" = "621d6de707b59e026f4ef15897ca3b8a62718f0d"
+          rustc --edition=2021 --test kite-x402-axum/src/cache_store.rs -o cache-regressions
+      - name: Require all three resource-retention regressions to pass
+        run: |
+          ./cache-regressions verification_cache_ --nocapture | tee fixed-cache.log
+          grep -q 'test result: ok. 3 passed; 0 failed' fixed-cache.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fixed-verification-cache-module
+          path: fixed-cache.log
