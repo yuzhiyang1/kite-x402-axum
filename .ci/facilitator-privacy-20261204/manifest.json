@@ -24,6 +24,10 @@
     {
       "path": "kite-x402-axum/tests/facilitator_log_privacy.rs",
       "fixedBlob": "d969e9aa9093c40502eff7ebd5322997f65298cb"
+    },
+    {
+      "path": "kite-x402-axum/tests/payment_flow.rs",
+      "fixedBlob": "3ea5c8a7c33c53d2ef49a660730dbf507e4746af"
     }
   ],
   "originalBlobs": {

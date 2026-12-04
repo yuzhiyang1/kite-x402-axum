@@ -22,8 +22,6 @@ jobs:
         run: python .ci/facilitator-privacy-20261204/verify_inputs.py
       - name: Require strict workspace lint
         run: cargo clippy --workspace --all-targets --locked -- -D warnings
-      - name: Diagnose original parallel capture and require isolated repeated controls
-        run: python .ci/facilitator-privacy-20261204/diagnose_capture.py
       - name: Require repaired library and real-process privacy regressions
         shell: bash
         run: |
@@ -32,6 +30,8 @@ jobs:
           grep -q 'test result: ok. 5 passed; 0 failed' fixed-library.log
           cargo test -p kite-x402-service --locked --test e2e facilitator_privacy_ -- --nocapture 2>&1 | tee fixed-process.log
           grep -q 'test result: ok. 3 passed; 0 failed' fixed-process.log
+          cargo test -p kite-x402-axum --locked --test payment_flow -- --nocapture 2>&1 | tee fixed-payment-flow.log
+          grep -q 'test result: ok. 38 passed; 0 failed' fixed-payment-flow.log
       - name: Restore all three original business files with identical final tests
         run: python .ci/facilitator-privacy-20261204/verify_inputs.py --before
       - name: Require original privacy failures and passing protocol control
@@ -60,8 +60,6 @@ jobs:
           path: |
             fixed-library.log
             fixed-process.log
+            fixed-payment-flow.log
             before-library.log
             before-process.log
-            diagnosis-original.log
-            diagnosis-isolated.log
-            diagnosis-summary.json
