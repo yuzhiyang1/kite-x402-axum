@@ -67,7 +67,7 @@ fn webhook_origin_privacy_config_keeps_origin_without_target_components() {
             assert!(output.contains("target_origins"));
             assert!(output.contains("max_retries: 7"));
         }
-        assert_eq!(copy.target_urls, [url.clone()]);
+        assert_eq!(copy.target_urls.as_slice(), std::slice::from_ref(&url));
     }
 }
 
@@ -97,16 +97,18 @@ fn webhook_origin_privacy_nested_queue_and_history_omit_target_components() {
     let id = enqueue(&dispatcher);
     assert_eq!(dispatcher.pending_count(), 1);
     assert_private(&format!("{dispatcher:?}"));
-    assert_private(&format!("{:#?}", dispatcher.clone()));
+    assert_private(&format!("{dispatcher:#?}"));
     let delivered = dispatcher
         .record_attempt_result(id, true, Some(204), None)
         .unwrap();
     assert_eq!(delivered.status, DeliveryStatus::Delivered);
     assert_eq!(dispatcher.pending_count(), 0);
     assert_eq!(dispatcher.history_count(), 1);
-    assert_private(&format!("{dispatcher:?}"));
-    assert_private(&format!("{:#?}", dispatcher.clone()));
-    assert_eq!(dispatcher.history()[0].target_url, target());
+    for copy in [dispatcher.clone(), dispatcher] {
+        assert_private(&format!("{copy:?}"));
+        assert_private(&format!("{copy:#?}"));
+        assert_eq!(copy.history()[0].target_url, target());
+    }
 }
 
 #[test]
