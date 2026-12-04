@@ -1,0 +1,34 @@
+name: Reproduce unread expired verification cache retention
+on:
+  push:
+    branches: [codex/reproduce-verification-cache-20261204]
+permissions:
+  contents: read
+jobs:
+  original:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Verify original cache implementation
+        run: |
+          python3 -c "import subprocess,pathlib; old=subprocess.check_output(['git','show','c415ab488454dfae86ef8845c893f88312d62110:kite-x402-axum/src/cache_store.rs']); current=pathlib.Path('kite-x402-axum/src/cache_store.rs').read_bytes().split(b'#[cfg(test)]')[0]; assert current.rstrip()==old.rstrip()"
+      - name: Compile and verify three expected retention failures
+        run: |
+          rustc --edition=2021 --test kite-x402-axum/src/cache_store.rs -o cache-regressions
+          set +e
+          ./cache-regressions verification_cache_ --nocapture > original-cache.log 2>&1
+          test_status=$?
+          set -e
+          cat original-cache.log
+          test "$test_status" -ne 0
+          grep -q 'test result: FAILED. 0 passed; 3 failed' original-cache.log
+          grep -q 'zero-TTL cache retained signature allocations' original-cache.log
+          grep -q 'write retained an unread expired verification' original-cache.log
+          grep -q 'zero-TTL overwrite retained a physical entry' original-cache.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: original-verification-cache-regressions
+          path: original-cache.log
