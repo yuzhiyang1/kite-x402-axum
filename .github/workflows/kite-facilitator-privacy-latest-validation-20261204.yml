@@ -26,9 +26,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 380600e679e357dc0a4d6356ccc913e2c87b10ad
+          ref: becba2ec288e5d10e0a4e20b4f12ca270eb1b238
       - name: Verify exact source commit
-        run: test "$(git rev-parse HEAD)" = "380600e679e357dc0a4d6356ccc913e2c87b10ad"
+        run: test "$(git rev-parse HEAD)" = "becba2ec288e5d10e0a4e20b4f12ca270eb1b238"
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt
@@ -41,9 +41,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 380600e679e357dc0a4d6356ccc913e2c87b10ad
+          ref: becba2ec288e5d10e0a4e20b4f12ca270eb1b238
       - name: Verify exact source commit
-        run: test "$(git rev-parse HEAD)" = "380600e679e357dc0a4d6356ccc913e2c87b10ad"
+        run: test "$(git rev-parse HEAD)" = "becba2ec288e5d10e0a4e20b4f12ca270eb1b238"
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy
@@ -57,9 +57,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 380600e679e357dc0a4d6356ccc913e2c87b10ad
+          ref: becba2ec288e5d10e0a4e20b4f12ca270eb1b238
       - name: Verify exact source commit
-        run: test "$(git rev-parse HEAD)" = "380600e679e357dc0a4d6356ccc913e2c87b10ad"
+        run: test "$(git rev-parse HEAD)" = "becba2ec288e5d10e0a4e20b4f12ca270eb1b238"
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       # Runs the whole workspace: the library's unit + integration tests, the
@@ -91,9 +91,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 380600e679e357dc0a4d6356ccc913e2c87b10ad
+          ref: becba2ec288e5d10e0a4e20b4f12ca270eb1b238
       - name: Verify exact source commit
-        run: test "$(git rev-parse HEAD)" = "380600e679e357dc0a4d6356ccc913e2c87b10ad"
+        run: test "$(git rev-parse HEAD)" = "becba2ec288e5d10e0a4e20b4f12ca270eb1b238"
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - run: cargo test -p kite-x402-service --locked --test e2e durable_settlement -- --ignored
@@ -105,9 +105,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 380600e679e357dc0a4d6356ccc913e2c87b10ad
+          ref: becba2ec288e5d10e0a4e20b4f12ca270eb1b238
       - name: Verify exact source commit
-        run: test "$(git rev-parse HEAD)" = "380600e679e357dc0a4d6356ccc913e2c87b10ad"
+        run: test "$(git rev-parse HEAD)" = "becba2ec288e5d10e0a4e20b4f12ca270eb1b238"
       # Keep in sync with `workspace.package.rust-version` in Cargo.toml.
       - uses: dtolnay/rust-toolchain@1.88.0
       - uses: Swatinem/rust-cache@v2
@@ -120,9 +120,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 380600e679e357dc0a4d6356ccc913e2c87b10ad
+          ref: becba2ec288e5d10e0a4e20b4f12ca270eb1b238
       - name: Verify exact source commit
-        run: test "$(git rev-parse HEAD)" = "380600e679e357dc0a4d6356ccc913e2c87b10ad"
+        run: test "$(git rev-parse HEAD)" = "becba2ec288e5d10e0a4e20b4f12ca270eb1b238"
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - run: cargo doc --workspace --no-deps --locked
@@ -136,9 +136,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 380600e679e357dc0a4d6356ccc913e2c87b10ad
+          ref: becba2ec288e5d10e0a4e20b4f12ca270eb1b238
       - name: Verify exact source commit
-        run: test "$(git rev-parse HEAD)" = "380600e679e357dc0a4d6356ccc913e2c87b10ad"
+        run: test "$(git rev-parse HEAD)" = "becba2ec288e5d10e0a4e20b4f12ca270eb1b238"
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       # Builds the crate from the tarball that `cargo publish` would upload,
@@ -152,9 +152,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 380600e679e357dc0a4d6356ccc913e2c87b10ad
+          ref: becba2ec288e5d10e0a4e20b4f12ca270eb1b238
       - name: Verify exact source commit
-        run: test "$(git rev-parse HEAD)" = "380600e679e357dc0a4d6356ccc913e2c87b10ad"
+        run: test "$(git rev-parse HEAD)" = "becba2ec288e5d10e0a4e20b4f12ca270eb1b238"
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -174,9 +174,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 380600e679e357dc0a4d6356ccc913e2c87b10ad
+          ref: becba2ec288e5d10e0a4e20b4f12ca270eb1b238
       - name: Verify exact source commit
-        run: test "$(git rev-parse HEAD)" = "380600e679e357dc0a4d6356ccc913e2c87b10ad"
+        run: test "$(git rev-parse HEAD)" = "becba2ec288e5d10e0a4e20b4f12ca270eb1b238"
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - uses: actions/setup-python@v5
@@ -196,9 +196,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 380600e679e357dc0a4d6356ccc913e2c87b10ad
+          ref: becba2ec288e5d10e0a4e20b4f12ca270eb1b238
       - name: Verify exact source commit
-        run: test "$(git rev-parse HEAD)" = "380600e679e357dc0a4d6356ccc913e2c87b10ad"
+        run: test "$(git rev-parse HEAD)" = "becba2ec288e5d10e0a4e20b4f12ca270eb1b238"
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - run: cargo build --release -p kite-x402-service --locked
@@ -228,9 +228,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 380600e679e357dc0a4d6356ccc913e2c87b10ad
+          ref: becba2ec288e5d10e0a4e20b4f12ca270eb1b238
       - name: Verify exact source commit
-        run: test "$(git rev-parse HEAD)" = "380600e679e357dc0a4d6356ccc913e2c87b10ad"
+        run: test "$(git rev-parse HEAD)" = "becba2ec288e5d10e0a4e20b4f12ca270eb1b238"
       - name: Reject missing or empty deployment settings
         shell: bash
         run: |
@@ -314,9 +314,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 380600e679e357dc0a4d6356ccc913e2c87b10ad
+          ref: becba2ec288e5d10e0a4e20b4f12ca270eb1b238
       - name: Verify exact source commit
-        run: test "$(git rev-parse HEAD)" = "380600e679e357dc0a4d6356ccc913e2c87b10ad"
+        run: test "$(git rev-parse HEAD)" = "becba2ec288e5d10e0a4e20b4f12ca270eb1b238"
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: llvm-tools-preview
@@ -338,9 +338,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 380600e679e357dc0a4d6356ccc913e2c87b10ad
+          ref: becba2ec288e5d10e0a4e20b4f12ca270eb1b238
       - name: Verify exact source commit
-        run: test "$(git rev-parse HEAD)" = "380600e679e357dc0a4d6356ccc913e2c87b10ad"
+        run: test "$(git rev-parse HEAD)" = "becba2ec288e5d10e0a4e20b4f12ca270eb1b238"
       - uses: docker/setup-buildx-action@v3
       - uses: docker/build-push-action@v6
         with:
@@ -383,9 +383,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 380600e679e357dc0a4d6356ccc913e2c87b10ad
+          ref: becba2ec288e5d10e0a4e20b4f12ca270eb1b238
       - name: Verify exact source commit
-        run: test "$(git rev-parse HEAD)" = "380600e679e357dc0a4d6356ccc913e2c87b10ad"
+        run: test "$(git rev-parse HEAD)" = "becba2ec288e5d10e0a4e20b4f12ca270eb1b238"
       # Policy lives in deny.toml. Advisories are checked by audit.yml, which
       # also runs on a schedule, so a new advisory never blocks unrelated PRs.
       - uses: EmbarkStudios/cargo-deny-action@v2
@@ -404,9 +404,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 380600e679e357dc0a4d6356ccc913e2c87b10ad
+          ref: becba2ec288e5d10e0a4e20b4f12ca270eb1b238
       - name: Verify exact source commit
-        run: test "$(git rev-parse HEAD)" = "380600e679e357dc0a4d6356ccc913e2c87b10ad"
+        run: test "$(git rev-parse HEAD)" = "becba2ec288e5d10e0a4e20b4f12ca270eb1b238"
       - uses: actions/cache@v4
         id: promtool-cache
         with:
