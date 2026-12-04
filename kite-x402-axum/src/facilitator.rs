@@ -81,7 +81,7 @@ pub enum FacilitatorError {
     #[error("facilitator request failed: {}", request_error_kind(.0))]
     Request(#[source] reqwest::Error),
     /// The facilitator answered with a non-success status or an unparseable body.
-    #[error("facilitator {op} returned {status} ({})", safe_response_detail(.op, .status, .body))]
+    #[error("facilitator {op} returned {status} ({})", safe_response_detail(.op, *.status, .body))]
     BadResponse {
         /// The operation being performed (e.g. `verify` or `settle`).
         op: &'static str,
@@ -89,13 +89,14 @@ pub enum FacilitatorError {
         status: u16,
         /// Response body or parse detail, retained for explicit inspection.
         ///
-        /// This may contain sensitive data. Display and Debug omit it; callers
-        /// must review it before sending it to logs or HTTP clients.
+        /// This may contain sensitive data. Display/Debug omit remote values;
+        /// Display retains recognized local capability messages with valid
+        /// network IDs. Review explicit field access before logging or forwarding.
         body: String,
     },
 }
 
-fn safe_response_detail<'a>(op: &str, status: &u16, body: &'a str) -> &'a str {
+fn safe_response_detail<'a>(op: &str, status: u16, body: &'a str) -> &'a str {
     const MISSING: &str = "configured x402 v2 exact capability is not offered";
     const PREFIX: &str = "x402 v2 exact capability is not offered for: ";
     fn is_network(value: &str) -> bool {
@@ -114,7 +115,7 @@ fn safe_response_detail<'a>(op: &str, status: &u16, body: &'a str) -> &'a str {
     // probe的缺失能力提示来自本地配置比对，不是远端body；只保留固定文本和合法
     // CAIP-2标识，防止隐藏部署错误，也防止伪造前缀的任意字符串绕过脱敏。
     if op == "probe"
-        && (200..300).contains(status)
+        && (200..300).contains(&status)
         && (body == MISSING
             || body
                 .strip_prefix(PREFIX)
