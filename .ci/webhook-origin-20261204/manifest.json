@@ -1,0 +1,23 @@
+{
+  "base": "a85bfa2072a543263c1bb1f6fc0d612fb982cc0a",
+  "files": [
+    {
+      "path": "README.md",
+      "fixedBlob": "f00ea91fe83cffa184b35b7cc9a000843ae28119"
+    },
+    {
+      "path": "kite-x402-axum/src/webhook.rs",
+      "fixedBlob": "8e7485038a7b737c419a432106f59672d28cd658"
+    },
+    {
+      "path": "service/src/webhooks.rs",
+      "fixedBlob": "2ef269b01622783edc236c9fdceea408b3de427a"
+    },
+    {
+      "path": "kite-x402-axum/tests/webhook_origin_privacy.rs",
+      "fixedBlob": "ae8d4e7f4cf0931c6f893ffb086a1436016e9ba7"
+    }
+  ],
+  "originalSdkBlob": "b94e0abd229525f4b010378ee1a218e94b55b013",
+  "beforeServiceBlob": "96687c7805865ce2ef92a25af53fbc0b855695ba"
+}

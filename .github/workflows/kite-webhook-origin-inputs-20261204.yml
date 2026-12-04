@@ -1,0 +1,67 @@
+name: Exact webhook target Debug privacy before-after inputs
+on:
+  push:
+    branches: [codex/validate-webhook-origin-inputs-20261204]
+permissions:
+  contents: read
+env:
+  CARGO_TERM_COLOR: never
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: Assert exact final source and test blobs
+        run: python .ci/webhook-origin-20261204/verify_inputs.py
+      - name: Require strict workspace lint
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - name: Require fixed privacy, real signed delivery and existing webhook controls
+        shell: bash
+        run: |
+          set -o pipefail
+          cargo test -p kite-x402-axum --locked --test webhook_origin_privacy -- --nocapture 2>&1 | tee fixed-sdk.log
+          grep -q 'test result: ok. 5 passed; 0 failed' fixed-sdk.log
+          cargo test -p kite-x402-service --locked --bin kite-x402-service webhook_origin_privacy_ -- --nocapture 2>&1 | tee fixed-service.log
+          grep -q 'test result: ok. 1 passed; 0 failed' fixed-service.log
+          cargo test -p kite-x402-axum --locked --lib webhook::tests -- --nocapture 2>&1 | tee existing-sdk.log
+          cargo test -p kite-x402-service --locked --bin kite-x402-service webhooks::tests -- --nocapture 2>&1 | tee existing-service.log
+          cargo test -p kite-x402-service --locked --test e2e webhook_ -- --nocapture 2>&1 | tee existing-process.log
+      - name: Restore original SDK and service business with identical final tests
+        run: python .ci/webhook-origin-20261204/verify_inputs.py --before
+      - name: Require five original privacy failures and one passing HTTP contract control
+        shell: bash
+        run: |
+          set +e
+          cargo test -p kite-x402-axum --locked --test webhook_origin_privacy -- --nocapture > before-sdk.log 2>&1
+          sdk_status=$?
+          cargo test -p kite-x402-service --locked --bin kite-x402-service webhook_origin_privacy_ -- --nocapture > before-service.log 2>&1
+          service_status=$?
+          set -e
+          cat before-sdk.log
+          cat before-service.log
+          test "$sdk_status" = 101
+          test "$service_status" = 101
+          grep -q 'test result: FAILED. 1 passed; 4 failed' before-sdk.log
+          grep -q 'webhook target capability appeared in Debug' before-sdk.log
+          grep -q 'invalid webhook target appeared in Debug' before-sdk.log
+          grep -q 'test result: FAILED. 0 passed; 1 failed' before-service.log
+          grep -q 'parsed webhook URL appeared in Debug' before-service.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: webhook-origin-privacy-before-after-logs
+          path: |
+            fixed-sdk.log
+            fixed-service.log
+            before-sdk.log
+            before-service.log
+            existing-sdk.log
+            existing-service.log
+            existing-process.log
