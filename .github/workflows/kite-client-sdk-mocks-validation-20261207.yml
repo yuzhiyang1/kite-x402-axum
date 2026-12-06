@@ -1,0 +1,232 @@
+name: Exact SDK mock coordination checks
+'on':
+  push:
+    branches:
+    - codex/validate-client-sdk-mocks-20261207
+permissions:
+  contents: read
+jobs:
+  scripts278:
+    name: python client script (PR 278)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        ref: 204a2fc84c5af7da4edd33b990547273425630cd
+        fetch-depth: 2
+    - name: Verify exact source and test-only parent
+      run: 'test "$(git rev-parse HEAD)" = "204a2fc84c5af7da4edd33b990547273425630cd"
+
+        test "$(git rev-parse HEAD^)" = "e4a609d0ebbf6cc124fcd94374a52ceb44c150f3"'
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+    - run: python -m pip install eth-account requests
+    - run: python -m py_compile service/scripts/kite_x402_client.py service/scripts/kite_x402_reconcile.py
+        service/scripts/kite_x402_testnet_smoke.py
+    - run: python -m unittest discover -s service/scripts -p 'test_kite_x402_*.py'
+    - name: Verify canonical SDK mock change
+      run: 'python - <<''PY''
+
+        import ast,hashlib,json,subprocess
+
+        from pathlib import Path
+
+        source=''204a2fc84c5af7da4edd33b990547273425630cd''
+
+        old=''e4a609d0ebbf6cc124fcd94374a52ceb44c150f3''
+
+        path=''service/scripts/test_kite_x402_client_http_status.py''
+
+        expected=''096fa1fa3a65cd1a05ab362f724d9e7b0cdbf97d58980b391133c053abc4b2d7''
+
+        current=subprocess.check_output([''git'',''show'',source+'':''+path])
+
+        original=subprocess.check_output([''git'',''show'',old+'':''+path]).decode()
+
+        added=''# 直接替换SDK类的方法，客户端延迟导入后仍能阻止真实密钥加载或签名。\nfrom eth_account import Account\n\n''
+
+        assert current.decode()==original.replace(''import kite_x402_client as client'',added+''import
+        kite_x402_client as client'',1).replace(''client.Account'',''Account'')
+
+        assert hashlib.sha256(current).hexdigest()==expected
+
+        assert subprocess.check_output([''git'',''diff'',''--name-only'',old,source],text=True).strip()==path
+
+        assert subprocess.check_output([''git'',''diff'',old,source,''--'',''service/scripts/kite_x402_client.py'',''Cargo.toml'',''Cargo.lock'',''.github''])==b''''
+
+        print(''SDK_MOCK_SOURCE_BINDING ''+json.dumps(dict(source=source,parent=old,path=path,canonicalSHA256=expected,runtimeUnchanged=True)))
+
+        PY'
+    - name: Run original focused assertions
+      run: python -B -m unittest discover -s service/scripts -p 'test_kite_x402_client_http_status.py'
+        -v
+  scripts284:
+    name: python client script (PR 284)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        ref: 5243b5d87dbe0b8f4da102a37ebe2082cb6bfe2e
+        fetch-depth: 2
+    - name: Verify exact source and test-only parent
+      run: 'test "$(git rev-parse HEAD)" = "5243b5d87dbe0b8f4da102a37ebe2082cb6bfe2e"
+
+        test "$(git rev-parse HEAD^)" = "a0610a11174e5bf060cc3bcb37894ad1f69b0cde"'
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+    - run: python -m pip install eth-account requests
+    - run: python -m py_compile service/scripts/kite_x402_client.py service/scripts/kite_x402_reconcile.py
+        service/scripts/kite_x402_testnet_smoke.py
+    - run: python -m unittest discover -s service/scripts -p 'test_kite_x402_*.py'
+    - name: Verify canonical SDK mock change
+      run: 'python - <<''PY''
+
+        import ast,hashlib,json,subprocess
+
+        from pathlib import Path
+
+        source=''5243b5d87dbe0b8f4da102a37ebe2082cb6bfe2e''
+
+        old=''a0610a11174e5bf060cc3bcb37894ad1f69b0cde''
+
+        path=''service/scripts/test_kite_x402_client_null_body.py''
+
+        expected=''0ae63036f73c1f600effbfab211df26834b1cc578a8c6f9a3be5fb1041887f36''
+
+        current=subprocess.check_output([''git'',''show'',source+'':''+path])
+
+        original=subprocess.check_output([''git'',''show'',old+'':''+path]).decode()
+
+        added=''# 直接替换SDK类的方法，客户端延迟导入后仍能阻止真实密钥加载或签名。\nfrom eth_account import Account\n\n''
+
+        assert current.decode()==original.replace(''import kite_x402_client as client'',added+''import
+        kite_x402_client as client'',1).replace(''client.Account'',''Account'')
+
+        assert hashlib.sha256(current).hexdigest()==expected
+
+        assert subprocess.check_output([''git'',''diff'',''--name-only'',old,source],text=True).strip()==path
+
+        assert subprocess.check_output([''git'',''diff'',old,source,''--'',''service/scripts/kite_x402_client.py'',''Cargo.toml'',''Cargo.lock'',''.github''])==b''''
+
+        print(''SDK_MOCK_SOURCE_BINDING ''+json.dumps(dict(source=source,parent=old,path=path,canonicalSHA256=expected,runtimeUnchanged=True)))
+
+        PY'
+    - name: Run original focused assertions
+      run: python -B -m unittest discover -s service/scripts -p 'test_kite_x402_client_null_body.py'
+        -v
+  scripts286:
+    name: python client script (PR 286)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        ref: 1895aa35dbd49e65daab4e5e5f87fbdfe10c23d0
+        fetch-depth: 2
+    - name: Verify exact source and test-only parent
+      run: 'test "$(git rev-parse HEAD)" = "1895aa35dbd49e65daab4e5e5f87fbdfe10c23d0"
+
+        test "$(git rev-parse HEAD^)" = "639338ceeaff0dbefc64c1604be9e71d762da4ae"'
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+    - run: python -m pip install eth-account requests
+    - run: python -m py_compile service/scripts/kite_x402_client.py service/scripts/kite_x402_reconcile.py
+        service/scripts/kite_x402_testnet_smoke.py
+    - run: python -m unittest discover -s service/scripts -p 'test_kite_x402_*.py'
+    - name: Verify canonical SDK mock change
+      run: 'python - <<''PY''
+
+        import ast,hashlib,json,subprocess
+
+        from pathlib import Path
+
+        source=''1895aa35dbd49e65daab4e5e5f87fbdfe10c23d0''
+
+        old=''639338ceeaff0dbefc64c1604be9e71d762da4ae''
+
+        path=''service/scripts/test_kite_x402_client_url_diagnostics.py''
+
+        expected=''51bff32a14d5f69df0ed0efee90314c9902da1fa3dd6c3a61b70d909769526ed''
+
+        current=subprocess.check_output([''git'',''show'',source+'':''+path])
+
+        original=subprocess.check_output([''git'',''show'',old+'':''+path]).decode()
+
+        added=''# 直接替换SDK类的方法，客户端延迟导入后仍能阻止真实密钥加载或签名。\nfrom eth_account import Account\n\n''
+
+        assert current.decode()==original.replace(''import kite_x402_client as client'',added+''import
+        kite_x402_client as client'',1).replace(''client.Account'',''Account'')
+
+        assert hashlib.sha256(current).hexdigest()==expected
+
+        assert subprocess.check_output([''git'',''diff'',''--name-only'',old,source],text=True).strip()==path
+
+        assert subprocess.check_output([''git'',''diff'',old,source,''--'',''service/scripts/kite_x402_client.py'',''Cargo.toml'',''Cargo.lock'',''.github''])==b''''
+
+        print(''SDK_MOCK_SOURCE_BINDING ''+json.dumps(dict(source=source,parent=old,path=path,canonicalSHA256=expected,runtimeUnchanged=True)))
+
+        PY'
+    - name: Run original focused assertions
+      run: python -B -m unittest discover -s service/scripts -p 'test_kite_x402_client_url_diagnostics.py'
+        -v
+  scripts290:
+    name: python client script (PR 290)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        ref: 2b98872689555e3e455b0fa83d2c63b2133c7f40
+        fetch-depth: 2
+    - name: Verify exact source and test-only parent
+      run: 'test "$(git rev-parse HEAD)" = "2b98872689555e3e455b0fa83d2c63b2133c7f40"
+
+        test "$(git rev-parse HEAD^)" = "6ce2dd79ae79ae2fe41a5b769262d83d5a9da0b7"'
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+    - run: python -m pip install eth-account requests
+    - run: python -m py_compile service/scripts/kite_x402_client.py service/scripts/kite_x402_reconcile.py
+        service/scripts/kite_x402_testnet_smoke.py
+    - run: python -m unittest discover -s service/scripts -p 'test_kite_x402_*.py'
+    - name: Verify canonical SDK mock change
+      run: 'python - <<''PY''
+
+        import ast,hashlib,json,subprocess
+
+        from pathlib import Path
+
+        source=''2b98872689555e3e455b0fa83d2c63b2133c7f40''
+
+        old=''6ce2dd79ae79ae2fe41a5b769262d83d5a9da0b7''
+
+        path=''service/scripts/test_kite_x402_client_settlement_details.py''
+
+        expected=''44b0f19ca7162feca587a55d35ba85a1accdaa42effdffde41f1106a8cb8520f''
+
+        current=subprocess.check_output([''git'',''show'',source+'':''+path])
+
+        original=subprocess.check_output([''git'',''show'',old+'':''+path]).decode()
+
+        added=''# 直接替换SDK类的方法，客户端延迟导入后仍能阻止真实密钥加载或签名。\nfrom eth_account import Account\n\n''
+
+        assert current.decode()==original.replace(''import kite_x402_client as client'',added+''import
+        kite_x402_client as client'',1).replace(''client.Account'',''Account'')
+
+        assert hashlib.sha256(current).hexdigest()==expected
+
+        assert subprocess.check_output([''git'',''diff'',''--name-only'',old,source],text=True).strip()==path
+
+        assert subprocess.check_output([''git'',''diff'',old,source,''--'',''service/scripts/kite_x402_client.py'',''Cargo.toml'',''Cargo.lock'',''.github''])==b''''
+
+        print(''SDK_MOCK_SOURCE_BINDING ''+json.dumps(dict(source=source,parent=old,path=path,canonicalSHA256=expected,runtimeUnchanged=True)))
+
+        PY'
+    - name: Run original focused assertions
+      run: python -B -m unittest discover -s service/scripts -p 'test_kite_x402_client_settlement_details.py'
+        -v
