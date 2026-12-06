@@ -225,7 +225,7 @@ jobs:
           subprocess.run(['git','fetch','origin',base,'--depth=1'],check=True)
           result=compare(w,base,sys.executable)
           assert result["original"]["sourceSHA256"]=='607e00960ba29f95bee67b876d7e8117cd1e7d4cc39e09156cfae086c3f3caff'
-          assert result["fixed"]["sourceSHA256"]=='210508835fa34f7f57579341dd9615ef06e0b66f65b5b46cdd200689711a9429'
+          assert result["fixed"]["sourceSHA256"]=='6d76fe9ebdbb24b822757e650fc0cb6e9a1b18c115014291fc97857bb29365ee'
           assert result["fixed"]["fixtureSHA256"]=='26bcaba14b3250236d562cb89cf276fca2a4b45dc9e375fe589cc979d1c13024'
           for name,blob in {'README.md': '30604cdc795119650a8a47353d81a5a87e59d53a', 'service/scripts/kite_x402_client.py': '65b5361f2fb501e7dc0c27523e67216e125a1998', 'service/scripts/test_kite_x402_client.py': 'b2f6a6fb9cb2c50d4a369384a91191c10668e700', 'service/scripts/test_kite_x402_client_response_json_depth.py': 'ecce8325b0d85ea9ae189d825f402f5e3fe9ee03', 'service/scripts/test_kite_x402_client_signing_metadata.py': '01caf562fcf0702198af398b0cb415710a0a366b', 'service/scripts/test_kite_x402_client_dependencies.py': 'd0d880a27d3cb7445c352b979f84ccfda53742e3'}.items():
            assert subprocess.check_output(['git','hash-object',name],text=True).strip()==blob
