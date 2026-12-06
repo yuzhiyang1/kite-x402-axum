@@ -26,9 +26,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: d522f203822113b18abb3690d9483e7d56fe37d7
+          ref: a644e5722c51a37da513c87ecf8d6474ad146d32
       - name: Verify exact source commit
-        run: test "$(git rev-parse HEAD)" = "d522f203822113b18abb3690d9483e7d56fe37d7"
+        run: test "$(git rev-parse HEAD)" = "a644e5722c51a37da513c87ecf8d6474ad146d32"
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt
@@ -41,9 +41,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: d522f203822113b18abb3690d9483e7d56fe37d7
+          ref: a644e5722c51a37da513c87ecf8d6474ad146d32
       - name: Verify exact source commit
-        run: test "$(git rev-parse HEAD)" = "d522f203822113b18abb3690d9483e7d56fe37d7"
+        run: test "$(git rev-parse HEAD)" = "a644e5722c51a37da513c87ecf8d6474ad146d32"
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy
@@ -57,9 +57,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: d522f203822113b18abb3690d9483e7d56fe37d7
+          ref: a644e5722c51a37da513c87ecf8d6474ad146d32
       - name: Verify exact source commit
-        run: test "$(git rev-parse HEAD)" = "d522f203822113b18abb3690d9483e7d56fe37d7"
+        run: test "$(git rev-parse HEAD)" = "a644e5722c51a37da513c87ecf8d6474ad146d32"
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       # Runs the whole workspace: the library's unit + integration tests, the
@@ -91,9 +91,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: d522f203822113b18abb3690d9483e7d56fe37d7
+          ref: a644e5722c51a37da513c87ecf8d6474ad146d32
       - name: Verify exact source commit
-        run: test "$(git rev-parse HEAD)" = "d522f203822113b18abb3690d9483e7d56fe37d7"
+        run: test "$(git rev-parse HEAD)" = "a644e5722c51a37da513c87ecf8d6474ad146d32"
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - run: cargo test -p kite-x402-service --locked --test e2e durable_settlement -- --ignored
@@ -105,9 +105,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: d522f203822113b18abb3690d9483e7d56fe37d7
+          ref: a644e5722c51a37da513c87ecf8d6474ad146d32
       - name: Verify exact source commit
-        run: test "$(git rev-parse HEAD)" = "d522f203822113b18abb3690d9483e7d56fe37d7"
+        run: test "$(git rev-parse HEAD)" = "a644e5722c51a37da513c87ecf8d6474ad146d32"
       # Keep in sync with `workspace.package.rust-version` in Cargo.toml.
       - uses: dtolnay/rust-toolchain@1.88.0
       - uses: Swatinem/rust-cache@v2
@@ -120,9 +120,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: d522f203822113b18abb3690d9483e7d56fe37d7
+          ref: a644e5722c51a37da513c87ecf8d6474ad146d32
       - name: Verify exact source commit
-        run: test "$(git rev-parse HEAD)" = "d522f203822113b18abb3690d9483e7d56fe37d7"
+        run: test "$(git rev-parse HEAD)" = "a644e5722c51a37da513c87ecf8d6474ad146d32"
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - run: cargo doc --workspace --no-deps --locked
@@ -136,9 +136,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: d522f203822113b18abb3690d9483e7d56fe37d7
+          ref: a644e5722c51a37da513c87ecf8d6474ad146d32
       - name: Verify exact source commit
-        run: test "$(git rev-parse HEAD)" = "d522f203822113b18abb3690d9483e7d56fe37d7"
+        run: test "$(git rev-parse HEAD)" = "a644e5722c51a37da513c87ecf8d6474ad146d32"
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       # Builds the crate from the tarball that `cargo publish` would upload,
@@ -152,9 +152,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: d522f203822113b18abb3690d9483e7d56fe37d7
+          ref: a644e5722c51a37da513c87ecf8d6474ad146d32
       - name: Verify exact source commit
-        run: test "$(git rev-parse HEAD)" = "d522f203822113b18abb3690d9483e7d56fe37d7"
+        run: test "$(git rev-parse HEAD)" = "a644e5722c51a37da513c87ecf8d6474ad146d32"
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -193,7 +193,7 @@ jobs:
                       (area/Path(core).name).write_bytes(code)
                       (area/Path(fixture).name).write_bytes(fbytes)
                       (area/'kite_x402_reconcile.py').write_bytes((worktree/'service/scripts/kite_x402_reconcile.py').read_bytes())
-                      q=subprocess.run([str(python),'-X','utf8','-c',runner],cwd=area,capture_output=True)
+                      q=subprocess.run([str(python),'-X','utf8','-c',runner],cwd=area,capture_output=True,env={**os.environ,'KITE_PASSPORT_JSON_ISOLATED_TEST':'1'})
                       log=q.stdout+q.stderr
                       if output:(output/(label+'-comparison.log')).write_bytes(log)
                       print(log.decode('utf-8','replace'),end='')
@@ -210,15 +210,15 @@ jobs:
 
 
           w=Path.cwd()
-          source='d522f203822113b18abb3690d9483e7d56fe37d7'
+          source='a644e5722c51a37da513c87ecf8d6474ad146d32'
           base='b3540569661d31504d38f6c9643263a792cff0e6'
           assert subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()==source
           subprocess.run(['git','fetch','origin',base,'--depth=1'],check=True)
           result=compare(w,base,sys.executable,None)
-          result.update(source=source,sourceBlobs={'service/PASSPORT_RELEASE.md': '4593718446875f3b8dd8f7dfd4426ce883b7d5f8', 'service/scripts/kite_x402_passport_release.py': '25caa114d261661daa5d9cab4fc80073fbf22112', 'service/scripts/test_kite_x402_passport_release_json_errors.py': '4aac318e95e997556a745ddfb9d6ebf33e3bdcd6'})
+          result.update(source=source,sourceBlobs={'service/PASSPORT_RELEASE.md': '4593718446875f3b8dd8f7dfd4426ce883b7d5f8', 'service/scripts/kite_x402_passport_release.py': '25caa114d261661daa5d9cab4fc80073fbf22112', 'service/scripts/test_kite_x402_passport_release_json_errors.py': '1078af60e58a214c48d3f99c168da6c6c7afa8d9'})
           assert result['original']['sourceSHA256']=='e884471380521b24c1e926e55523114ef15c539aab4389ff54427dbd314d877a'
           assert result['fixed']['sourceSHA256']=='0b210058a120415592b2665f1e36fd84d8f8fbb4e44d3993864e2b03c3357607'
-          assert result['original']['fixtureSHA256']==result['fixed']['fixtureSHA256']=='6b64c1b6513f05c8d46b338dc8c123a850304faeed239b43ba9eba818f473d75'
+          assert result['original']['fixtureSHA256']==result['fixed']['fixtureSHA256']=='f4d48027fabaddf9b94d97181d3088ba57d76a97ff7fae48b272c9c8431e21d6'
           for name,blob in result['sourceBlobs'].items():
            assert subprocess.check_output(['git','hash-object',name],text=True).strip()==blob
           subprocess.run(['git','diff','--exit-code'],check=True)
@@ -234,9 +234,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: d522f203822113b18abb3690d9483e7d56fe37d7
+          ref: a644e5722c51a37da513c87ecf8d6474ad146d32
       - name: Verify exact source commit
-        run: test "$(git rev-parse HEAD)" = "d522f203822113b18abb3690d9483e7d56fe37d7"
+        run: test "$(git rev-parse HEAD)" = "a644e5722c51a37da513c87ecf8d6474ad146d32"
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - uses: actions/setup-python@v5
@@ -256,9 +256,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: d522f203822113b18abb3690d9483e7d56fe37d7
+          ref: a644e5722c51a37da513c87ecf8d6474ad146d32
       - name: Verify exact source commit
-        run: test "$(git rev-parse HEAD)" = "d522f203822113b18abb3690d9483e7d56fe37d7"
+        run: test "$(git rev-parse HEAD)" = "a644e5722c51a37da513c87ecf8d6474ad146d32"
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - run: cargo build --release -p kite-x402-service --locked
@@ -288,9 +288,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: d522f203822113b18abb3690d9483e7d56fe37d7
+          ref: a644e5722c51a37da513c87ecf8d6474ad146d32
       - name: Verify exact source commit
-        run: test "$(git rev-parse HEAD)" = "d522f203822113b18abb3690d9483e7d56fe37d7"
+        run: test "$(git rev-parse HEAD)" = "a644e5722c51a37da513c87ecf8d6474ad146d32"
       - name: Reject missing or empty deployment settings
         shell: bash
         run: |
@@ -374,9 +374,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: d522f203822113b18abb3690d9483e7d56fe37d7
+          ref: a644e5722c51a37da513c87ecf8d6474ad146d32
       - name: Verify exact source commit
-        run: test "$(git rev-parse HEAD)" = "d522f203822113b18abb3690d9483e7d56fe37d7"
+        run: test "$(git rev-parse HEAD)" = "a644e5722c51a37da513c87ecf8d6474ad146d32"
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: llvm-tools-preview
@@ -398,9 +398,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: d522f203822113b18abb3690d9483e7d56fe37d7
+          ref: a644e5722c51a37da513c87ecf8d6474ad146d32
       - name: Verify exact source commit
-        run: test "$(git rev-parse HEAD)" = "d522f203822113b18abb3690d9483e7d56fe37d7"
+        run: test "$(git rev-parse HEAD)" = "a644e5722c51a37da513c87ecf8d6474ad146d32"
       - uses: docker/setup-buildx-action@v3
       - uses: docker/build-push-action@v6
         with:
@@ -443,9 +443,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: d522f203822113b18abb3690d9483e7d56fe37d7
+          ref: a644e5722c51a37da513c87ecf8d6474ad146d32
       - name: Verify exact source commit
-        run: test "$(git rev-parse HEAD)" = "d522f203822113b18abb3690d9483e7d56fe37d7"
+        run: test "$(git rev-parse HEAD)" = "a644e5722c51a37da513c87ecf8d6474ad146d32"
       # Policy lives in deny.toml. Advisories are checked by audit.yml, which
       # also runs on a schedule, so a new advisory never blocks unrelated PRs.
       - uses: EmbarkStudios/cargo-deny-action@v2
@@ -464,9 +464,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: d522f203822113b18abb3690d9483e7d56fe37d7
+          ref: a644e5722c51a37da513c87ecf8d6474ad146d32
       - name: Verify exact source commit
-        run: test "$(git rev-parse HEAD)" = "d522f203822113b18abb3690d9483e7d56fe37d7"
+        run: test "$(git rev-parse HEAD)" = "a644e5722c51a37da513c87ecf8d6474ad146d32"
       - uses: actions/cache@v4
         id: promtool-cache
         with:
