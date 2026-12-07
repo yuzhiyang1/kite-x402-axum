@@ -29,31 +29,29 @@ jobs:
     - run: python -m unittest discover -s service/scripts -p 'test_kite_x402_*.py'
     - name: Verify canonical Python inputs
       run: "python - <<'PY'\nimport hashlib,json,subprocess\nfrom pathlib import Path\n\
-        expected={'service\\\\scripts\\\\kite_x402_client.py': '4056c8d3f8a67e1a67351c0349680e3f877870078fe946035f4e0728f6380d6a',\
-        \ 'service\\\\scripts\\\\kite_x402_manifest.py': '395b0cbd2ea0a50c9ea85a4b13a24bf91d5654ad001206dcfba9585354fa82e7',\
-        \ 'service\\\\scripts\\\\kite_x402_passport_release.py': '1b402be6ab5ae4837c789c6cca8deed3e34d29ac4781a883ac478e9ad41e88a4',\
-        \ 'service\\\\scripts\\\\kite_x402_reconcile.py': '5626cbb5d79756b74eb46c0a00f5bf9e51944af1bb9ca7301c9b7f65bdd78a41',\
-        \ 'service\\\\scripts\\\\kite_x402_testnet_smoke.py': '8c8f266e9fec28bebc1633f6a7009631dc54bcc9e858549b57939557eb94561e',\
-        \ 'service\\\\scripts\\\\test_kite_x402_client.py': 'c091ccca49a9e10cd0eacb572012c2e33199e7c4f2daca027b94cf5728a2df2b',\
-        \ 'service\\\\scripts\\\\test_kite_x402_client_dependencies.py': '26bcaba14b3250236d562cb89cf276fca2a4b45dc9e375fe589cc979d1c13024',\
-        \ 'service\\\\scripts\\\\test_kite_x402_client_http_status.py': '096fa1fa3a65cd1a05ab362f724d9e7b0cdbf97d58980b391133c053abc4b2d7',\
-        \ 'service\\\\scripts\\\\test_kite_x402_client_null_body.py': '0ae63036f73c1f600effbfab211df26834b1cc578a8c6f9a3be5fb1041887f36',\
-        \ 'service\\\\scripts\\\\test_kite_x402_client_quote_lock.py': 'cf9554c94e20ee51f9316bd2f79c64228b0730bfeddcdb569910f4adb23954e2',\
-        \ 'service\\\\scripts\\\\test_kite_x402_client_response_json_depth.py': '7aa7274e74adee494a5644d67c9460b20cf89864d92b99ea9745dc2edf6ee473',\
-        \ 'service\\\\scripts\\\\test_kite_x402_client_settlement_details.py': '44b0f19ca7162feca587a55d35ba85a1accdaa42effdffde41f1106a8cb8520f',\
-        \ 'service\\\\scripts\\\\test_kite_x402_client_signing_metadata.py': '9209a4335491212007ef6fabcafbec6a1d230028b5a31455703544c1198f5841',\
-        \ 'service\\\\scripts\\\\test_kite_x402_client_url_diagnostics.py': '51bff32a14d5f69df0ed0efee90314c9902da1fa3dd6c3a61b70d909769526ed',\
-        \ 'service\\\\scripts\\\\test_kite_x402_paid_option_validation.py': '784cb496b17cfaaa54e6d7ccc955373257110e97998362c1d82712889e7dc8ac',\
-        \ 'service\\\\scripts\\\\test_kite_x402_passport_release.py': '3c5422d5375449cc596ab00f0c872a326576915bcfebd2e5025643ced980b8fb',\
-        \ 'service\\\\scripts\\\\test_kite_x402_passport_release_json_errors.py':\
-        \ '2f21700b9524bf52ff487b20140f580b8f056df9ad67e2f0b6e2e8fa885bde84', 'service\\\
-        \\scripts\\\\test_kite_x402_reconcile.py': '23812709d7db1d7bddf315d1f27d41ddc8e3ee41f9e4da7917251261b27b5bb3',\
-        \ 'service\\\\scripts\\\\test_kite_x402_reconcile_body_limit.py': 'f5bb8e71007537d67a67658be211c12def33d71eac72559f77ff8a5616a867e2',\
-        \ 'service\\\\scripts\\\\test_kite_x402_testnet_smoke.py': '8217bec05db9acf61e8f19dec537a54f610fb9d268f7b00699774b37b635af5b',\
-        \ 'service\\\\scripts\\\\test_kite_x402_testnet_smoke_json_depth.py': 'ddbbfb32496236a12058fbace848452a2de8f3fd6e2b15a250c03480f8e25310',\
-        \ 'service\\\\scripts\\\\test_kite_x402_testnet_smoke_signing_errors.py':\
-        \ '34319654a4a26481072838835107fd9d2146be0986002a8e556ddcd9dd3191ae', 'service\\\
-        \\scripts\\\\test_service_manifest.py': '287235c60ca4b79fad3e02da1e8f07bfe13bf58cb8fdb592760bc65e25a6d1cd'}\n\
+        expected={'service/scripts/kite_x402_client.py': '4056c8d3f8a67e1a67351c0349680e3f877870078fe946035f4e0728f6380d6a',\
+        \ 'service/scripts/kite_x402_manifest.py': '395b0cbd2ea0a50c9ea85a4b13a24bf91d5654ad001206dcfba9585354fa82e7',\
+        \ 'service/scripts/kite_x402_passport_release.py': '1b402be6ab5ae4837c789c6cca8deed3e34d29ac4781a883ac478e9ad41e88a4',\
+        \ 'service/scripts/kite_x402_reconcile.py': '5626cbb5d79756b74eb46c0a00f5bf9e51944af1bb9ca7301c9b7f65bdd78a41',\
+        \ 'service/scripts/kite_x402_testnet_smoke.py': '8c8f266e9fec28bebc1633f6a7009631dc54bcc9e858549b57939557eb94561e',\
+        \ 'service/scripts/test_kite_x402_client.py': 'c091ccca49a9e10cd0eacb572012c2e33199e7c4f2daca027b94cf5728a2df2b',\
+        \ 'service/scripts/test_kite_x402_client_dependencies.py': '26bcaba14b3250236d562cb89cf276fca2a4b45dc9e375fe589cc979d1c13024',\
+        \ 'service/scripts/test_kite_x402_client_http_status.py': '096fa1fa3a65cd1a05ab362f724d9e7b0cdbf97d58980b391133c053abc4b2d7',\
+        \ 'service/scripts/test_kite_x402_client_null_body.py': '0ae63036f73c1f600effbfab211df26834b1cc578a8c6f9a3be5fb1041887f36',\
+        \ 'service/scripts/test_kite_x402_client_quote_lock.py': 'cf9554c94e20ee51f9316bd2f79c64228b0730bfeddcdb569910f4adb23954e2',\
+        \ 'service/scripts/test_kite_x402_client_response_json_depth.py': '7aa7274e74adee494a5644d67c9460b20cf89864d92b99ea9745dc2edf6ee473',\
+        \ 'service/scripts/test_kite_x402_client_settlement_details.py': '44b0f19ca7162feca587a55d35ba85a1accdaa42effdffde41f1106a8cb8520f',\
+        \ 'service/scripts/test_kite_x402_client_signing_metadata.py': '9209a4335491212007ef6fabcafbec6a1d230028b5a31455703544c1198f5841',\
+        \ 'service/scripts/test_kite_x402_client_url_diagnostics.py': '51bff32a14d5f69df0ed0efee90314c9902da1fa3dd6c3a61b70d909769526ed',\
+        \ 'service/scripts/test_kite_x402_paid_option_validation.py': '784cb496b17cfaaa54e6d7ccc955373257110e97998362c1d82712889e7dc8ac',\
+        \ 'service/scripts/test_kite_x402_passport_release.py': '3c5422d5375449cc596ab00f0c872a326576915bcfebd2e5025643ced980b8fb',\
+        \ 'service/scripts/test_kite_x402_passport_release_json_errors.py': '2f21700b9524bf52ff487b20140f580b8f056df9ad67e2f0b6e2e8fa885bde84',\
+        \ 'service/scripts/test_kite_x402_reconcile.py': '23812709d7db1d7bddf315d1f27d41ddc8e3ee41f9e4da7917251261b27b5bb3',\
+        \ 'service/scripts/test_kite_x402_reconcile_body_limit.py': 'f5bb8e71007537d67a67658be211c12def33d71eac72559f77ff8a5616a867e2',\
+        \ 'service/scripts/test_kite_x402_testnet_smoke.py': '8217bec05db9acf61e8f19dec537a54f610fb9d268f7b00699774b37b635af5b',\
+        \ 'service/scripts/test_kite_x402_testnet_smoke_json_depth.py': 'ddbbfb32496236a12058fbace848452a2de8f3fd6e2b15a250c03480f8e25310',\
+        \ 'service/scripts/test_kite_x402_testnet_smoke_signing_errors.py': '34319654a4a26481072838835107fd9d2146be0986002a8e556ddcd9dd3191ae',\
+        \ 'service/scripts/test_service_manifest.py': '287235c60ca4b79fad3e02da1e8f07bfe13bf58cb8fdb592760bc65e25a6d1cd'}\n\
         for path,digest in expected.items():\n assert hashlib.sha256(Path(path).read_bytes()).hexdigest()==digest,path\n\
         assert len(expected)==23\nprint('MERGE_SOURCE_BINDING '+json.dumps(dict(source='21a8591d0ed41df30cedc162aba30021980d23c3',parents=['1895aa35dbd49e65daab4e5e5f87fbdfe10c23d0',\
         \ 'd9d31a6041268b39190926f17ae2ead68c39a9fa'],pythonFiles=23,pythonInputHashes=expected,fixtureUnchanged=True)))\n\
