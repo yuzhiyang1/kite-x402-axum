@@ -184,7 +184,7 @@ jobs:
           assert actual==run('git','show',source+':'+fixture)
           vcs=json.loads(files[prefix+'.cargo_vcs_info.json']);assert vcs['git']['sha1']==source and not vcs['git'].get('dirty',False)
           assert prefix+'Cargo.lock' in files
-          destination=root/'target/cache-public-installed';destination.mkdir(exist_ok=False)
+          destination=Path(os.environ['RUNNER_TEMP'])/'kite-cache-public-installed';assert not destination.resolve().is_relative_to(root.resolve());destination.mkdir(exist_ok=False)
           for name,data in files.items():
            p=destination/name;assert p.resolve().is_relative_to(destination.resolve());p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(data)
           installed=destination/prefix
